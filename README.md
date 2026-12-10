@@ -22,6 +22,7 @@ Only clone or download the repo if you know what you do!
 ### Unreleased
 
 - Update compatibility for 7 Days to Die V3.4
+- Add plant status translations for supported game languages
 
 ### Version 0.4.0
 

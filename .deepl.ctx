@@ -1,0 +1,3 @@
+This 7 Days to Die mod displays compact plant growth information when looking at a growing plant. Progress is an estimate until the next scheduled plant tick, not total time to maturity. The number in parentheses is the current sunlight level measured above the plant.
+
+The red withering status means sunlight is below the survival threshold; orange means enough to survive but not grow; green means enough to grow. These are narrow UI labels: use brief natural wording. Keep the numeric format placeholders and color tags exactly intact.
