@@ -24,6 +24,7 @@ Only clone or download the repo if you know what you do!
 - Update compatibility for 7 Days to Die V3.4
 - Add plant status translations for supported game languages
 - Improve stability when plant growth data is accessed concurrently
+- Fix incorrect growth percentages for stale or randomized plant ticks
 
 ### Version 0.4.0
 

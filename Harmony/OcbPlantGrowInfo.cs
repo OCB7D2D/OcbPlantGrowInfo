@@ -57,12 +57,17 @@ public class OcbPlantGrowInfo : IModApi
                         if (entry != null)
                         {
                             // Get an estimation how much progress until next tick
-                            ulong rest = entry.scheduledTime - GameTimer.Instance.ticks;
+                            ulong now = GameTimer.Instance.ticks;
+                            ulong rest = entry.scheduledTime > now
+                                ? entry.scheduledTime - now : 0;
+                            ulong tickRate = plant.GetTickRate();
+                            double progress = tickRate == 0 || rest >= tickRate
+                                ? 0 : 100.0 * (double)(tickRate - rest) / tickRate;
+                            progress = System.Math.Min(100.0,
+                                System.Math.Max(0.0, progress));
                             __result += string.Format("\n" +
                                 Localization.Get("plantProgress"),
-                                plant.GetTickRate() == 0 ? 0 :
-                                    100 - 100 * rest / plant.GetTickRate(),
-                                rest, plant.GetTickRate());
+                                progress, rest, tickRate);
                             // Check light levels to indicate if plant can grow or not
                             if (world.ChunkCache != null)
                             {
