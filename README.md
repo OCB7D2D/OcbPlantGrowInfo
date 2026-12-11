@@ -1,4 +1,4 @@
-# OCB Plant Growing Info Mod - 7 Days to Die (V2.1) Addon
+# OCB Plant Growing Info Mod - 7 Days to Die (V3.4) Addon
 
 Reveal progress and light info when looking at growing plants.
 
@@ -19,7 +19,7 @@ Only clone or download the repo if you know what you do!
 
 ## Changelog
 
-### Unreleased
+### Version 0.5.0
 
 - Update compatibility for 7 Days to Die V3.4
 - Add plant status translations for supported game languages
@@ -49,7 +49,7 @@ Only clone or download the repo if you know what you do!
 
 ## Compatibility
 
-Developed initially for version a20.3(b3), updated through A21.0(b313).
+Developed initially for version a20.3(b3), updated for V3.4.
 
 [1]: https://github.com/OCB7D2D/OcbPlantGrowInfo/releases
 [2]: https://github.com/OCB7D2D/OcbPlantGrowInfo/actions/workflows/ci.yml
