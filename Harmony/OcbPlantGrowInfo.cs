@@ -1,14 +1,13 @@
 using HarmonyLib;
 using System.Reflection;
-using System.Collections.Generic;
 
 public class OcbPlantGrowInfo : IModApi
 {
 
-    // Entry class for A20 patching
+    // Mod entry point
     public void InitMod(Mod mod)
     {
-        Log.Out("OCB Harmony Patch: " + GetType().ToString());
+        Log.Out("[OcbPlantGrowInfo] OCB Harmony Patch: " + GetType().ToString());
         Harmony harmony = new Harmony(GetType().ToString());
         harmony.PatchAll(Assembly.GetExecutingAssembly());
     }
@@ -36,16 +35,6 @@ public class OcbPlantGrowInfo : IModApi
     [HarmonyPatch("GetCustomDescription")]
     public class Block_GetCustomDescription
     {
-
-        static readonly FieldInfo FieldScheduledTicksDict = AccessTools
-            .Field(typeof(WorldBlockTicker), "scheduledTicksDict");
-
-        static readonly FieldInfo FieldLightLevelGrow = AccessTools
-            .Field(typeof(BlockPlantGrowing), "lightLevelGrow");
-
-        static readonly FieldInfo FieldLightLevelStay = AccessTools
-            .Field(typeof(BlockPlant), "lightLevelStay");
-
         public static bool Prefix(
             Vector3i _blockPos,
             BlockValue _bv,
@@ -59,33 +48,29 @@ public class OcbPlantGrowInfo : IModApi
                     // This returns null on dedicated clients
                     if (world.GetWBT() is WorldBlockTicker ticker)
                     {
-                        if (FieldScheduledTicksDict.GetValue(ticker) is
-                            Dictionary<int, WorldBlockTickerEntry> scheduled)
+                        var hash = WorldBlockTickerEntry.ToHashCode(_blockPos, _bv.type);
+                        if (ticker.scheduledTicksDict.TryGetValue(hash, out WorldBlockTickerEntry entry))
                         {
-                            var hash = WorldBlockTickerEntry.ToHashCode(_blockPos, _bv.type);
-                            if (scheduled.TryGetValue(hash, out WorldBlockTickerEntry entry))
+                            // Get an estimation how much progress until next tick
+                            ulong rest = entry.scheduledTime - GameTimer.Instance.ticks;
+                            __result += string.Format("\n" +
+                                Localization.Get("plantProgress"),
+                                plant.GetTickRate() == 0 ? 0 :
+                                    100 - 100 * rest / plant.GetTickRate(),
+                                rest, plant.GetTickRate());
+                            // Check light levels to indicate if plant can grow or not
+                            if (world.ChunkCache != null)
                             {
-                                // Get an estimation how much progress until next tick
-                                ulong rest = entry.scheduledTime - GameTimer.Instance.ticks;
+                                byte lightSun = world.ChunkCache.GetLight(
+                                    _blockPos + Vector3i.up, Chunk.LIGHT_TYPE.SUN);
+                                string localization = "plantWithering";
+                                int levelStay = plant.lightLevelStay;
+                                int levelGrow = plant.lightLevelGrow;
+                                if (lightSun >= levelGrow) localization = "plantGrowing";
+                                else if (lightSun >= levelStay) localization = "plantStaying";
                                 __result += string.Format("\n" +
-                                    Localization.Get("plantProgress"),
-                                    plant.GetTickRate() == 0 ? 0 :
-                                        100 - 100 * rest / plant.GetTickRate(),
-                                    rest, plant.GetTickRate());
-                                // Check light levels to indicate if plant can grow or not
-                                if (world.ChunkCache != null)
-                                {
-                                    byte lightSun = world.ChunkCache.GetLight(
-                                        _blockPos + Vector3i.up, Chunk.LIGHT_TYPE.SUN);
-                                    string localization = "plantWithering";
-                                    int levelStay = (int)FieldLightLevelStay.GetValue(plant);
-                                    int levelGrow = (int)FieldLightLevelGrow.GetValue(plant);
-                                    if (lightSun >= levelGrow) localization = "plantGrowing";
-                                    else if (lightSun >= levelStay) localization = "plantStaying";
-                                    __result += string.Format("\n" +
-                                        Localization.Get(localization),
-                                        lightSun, levelStay, levelGrow);
-                                }
+                                    Localization.Get(localization),
+                                    lightSun, levelStay, levelGrow);
                             }
                         }
                     }
