@@ -32,5 +32,5 @@ powershell Compress-Archive %NAME% %NAME%-%VERSION%-V2.0.zip -Force
 cd ..
 
 SET RV=%ERRORLEVEL%
-if "%CI%"=="" pause
+if not defined CI pause
 exit /B %RV%
