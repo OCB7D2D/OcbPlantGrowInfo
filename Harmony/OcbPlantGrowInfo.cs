@@ -49,7 +49,12 @@ public class OcbPlantGrowInfo : IModApi
                     if (world.GetWBT() is WorldBlockTicker ticker)
                     {
                         var hash = WorldBlockTickerEntry.ToHashCode(_blockPos, _bv.type);
-                        if (ticker.scheduledTicksDict.TryGetValue(hash, out WorldBlockTickerEntry entry))
+                        WorldBlockTickerEntry entry = null;
+                        lock (ticker.lockObject)
+                        {
+                            ticker.scheduledTicksDict.TryGetValue(hash, out entry);
+                        }
+                        if (entry != null)
                         {
                             // Get an estimation how much progress until next tick
                             ulong rest = entry.scheduledTime - GameTimer.Instance.ticks;
