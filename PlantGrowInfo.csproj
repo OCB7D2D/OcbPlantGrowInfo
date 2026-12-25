@@ -19,6 +19,10 @@
     <Company>OCBNET</Company>
     <Product>OCB Plant Grow Info</Product>
     <Copyright>Copyright © Marcel Greter 2022-2026</Copyright>
+    <Deterministic>true</Deterministic>
+    <EnableSourceLink>false</EnableSourceLink>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <DisableImplicitFrameworkDefines>true</DisableImplicitFrameworkDefines>
@@ -70,6 +74,9 @@
       <_Parameter1>1fb0024f-9b93-4006-a124-748b60cc53f0</_Parameter1>
     </AssemblyAttribute>
   </ItemGroup>
+  <ItemGroup>
+    <SourceRoot Include="$(MSBuildThisFileDirectory)" />
+  </ItemGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
 
   <Target Name="SetAssemblyVersionsFromModInfo" BeforeTargets="GetAssemblyAttributes">
@@ -78,13 +85,8 @@
     </XmlPeek>
     <Error Condition="'$(_ModInfoVersion)' == ''" Text="Could not read Version/@value from ModInfo.xml." />
     <PropertyGroup>
-      <_FileVersionRevision Condition="'$(GITHUB_ACTIONS)' == 'true'">$(GITHUB_RUN_NUMBER)</_FileVersionRevision>
-      <_FileVersionRevision Condition="'$(GITHUB_ACTIONS)' != 'true'">0</_FileVersionRevision>
-    </PropertyGroup>
-    <Error Condition="'$(GITHUB_ACTIONS)' == 'true' and '$(_FileVersionRevision)' == ''" Text="GITHUB_RUN_NUMBER must be set in GitHub Actions." />
-    <PropertyGroup>
       <AssemblyVersion>$(_ModInfoVersion).0</AssemblyVersion>
-      <FileVersion>$(_ModInfoVersion).$(_FileVersionRevision)</FileVersion>
+      <FileVersion>$(_ModInfoVersion).0</FileVersion>
       <InformationalVersion>$(_ModInfoVersion)</InformationalVersion>
     </PropertyGroup>
   </Target>
